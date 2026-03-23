@@ -1,4 +1,4 @@
-const DB = (() => {
+const TrainingDB = (() => {
   const SESSIONS_KEY = 'itp_training_sessions';
   const STAFF_KEY = 'itp_training_staff';
   const PLAYERS_KEY = 'itp_training_players';

@@ -1,6 +1,6 @@
-const App = (() => {
+const TrainingApp = (() => {
   let currentView = 'week'; // 'week' or 'day'
-  let currentWeekStart = DB.getMonday(new Date());
+  let currentWeekStart = TrainingDB.getMonday(new Date());
   let currentDate = new Date().toISOString().slice(0, 10);
   let currentSession = null;
   let saveTimer = null;
@@ -23,7 +23,7 @@ const App = (() => {
   function scheduleSave() {
     clearTimeout(saveTimer);
     saveTimer = setTimeout(() => {
-      if (currentSession) DB.saveSession(currentSession);
+      if (currentSession) TrainingDB.saveSession(currentSession);
     }, 500);
   }
 
@@ -43,7 +43,7 @@ const App = (() => {
   }
 
   function formatWeekLabel(weekStart) {
-    const dates = DB.getWeekDates(weekStart);
+    const dates = TrainingDB.getWeekDates(weekStart);
     const s = new Date(dates[0] + 'T12:00:00');
     const e = new Date(dates[5] + 'T12:00:00');
     if (s.getMonth() === e.getMonth()) {
@@ -55,7 +55,7 @@ const App = (() => {
   /* ── render staff sidebar ── */
   function renderStaff() {
     const container = $('#staff-list');
-    const staff = DB.getStaff();
+    const staff = TrainingDB.getStaff();
     if (staff.length === 0) {
       container.innerHTML = '<p class="empty-msg">No staff added yet</p>';
       return;
@@ -80,7 +80,7 @@ const App = (() => {
 
   function renderWeekView() {
     const container = $('#view-container');
-    const dates = DB.getWeekDates(currentWeekStart);
+    const dates = TrainingDB.getWeekDates(currentWeekStart);
     const today = new Date().toISOString().slice(0, 10);
 
     let html = '<div class="week-grid">';
@@ -89,7 +89,7 @@ const App = (() => {
       const dayName = DAY_NAMES[d.getDay()];
       const dayNum = d.getDate();
       const isToday = dateStr === today;
-      const session = DB.getSessionByDate(dateStr);
+      const session = TrainingDB.getSessionByDate(dateStr);
 
       html += `<div class="day-card${isToday ? ' today' : ''}${!session ? ' empty-day' : ''}" data-day="${dateStr}">`;
       html += `<div class="day-header">
@@ -114,7 +114,7 @@ const App = (() => {
           counts[ps.status] = (counts[ps.status] || 0) + 1;
         });
         html += '<div class="status-summary">';
-        const statuses = DB.getStatuses();
+        const statuses = TrainingDB.getStatuses();
         for (const st of statuses) {
           if (counts[st.key]) {
             html += `<span class="status-count" style="background:${st.color}">${counts[st.key]}</span>`;
@@ -139,7 +139,7 @@ const App = (() => {
   function showDay(dateStr) {
     currentView = 'day';
     currentDate = dateStr;
-    currentSession = DB.getSessionByDate(dateStr);
+    currentSession = TrainingDB.getSessionByDate(dateStr);
     renderDayView();
   }
 
@@ -198,7 +198,7 @@ const App = (() => {
     </div>`;
 
     // player roster grouped by status
-    const statuses = DB.getStatuses();
+    const statuses = TrainingDB.getStatuses();
     const statusGroups = {};
     currentSession.playerStatuses.forEach(ps => {
       if (!statusGroups[ps.status]) statusGroups[ps.status] = [];
@@ -220,7 +220,7 @@ const App = (() => {
         </div>`;
         if (isOpen) {
           html += '<div class="status-picker">';
-          const allStatuses = DB.getStatuses();
+          const allStatuses = TrainingDB.getStatuses();
           allStatuses.forEach(s => {
             const active = s.key === ps.status ? ' status-pick-active' : '';
             html += `<button class="status-pick${active}" style="background:${s.color}" data-set-status="${ps.playerId}" data-status-key="${s.key}">${esc(s.label)}</button>`;
@@ -232,7 +232,7 @@ const App = (() => {
     html += '</div>';
 
     // staff checklist
-    const staff = DB.getStaff();
+    const staff = TrainingDB.getStaff();
     if (staff.length > 0) {
       html += '<div class="staff-section">';
       html += '<div class="staff-section-title">Staff Present</div>';
@@ -263,7 +263,7 @@ const App = (() => {
       });
 
       // Players in DB but not in session = "not in roster"
-      const dbPlayers = DB.syncPlayersFromDB();
+      const dbPlayers = TrainingDB.syncPlayersFromDB();
       const sessionPlayerIds = new Set(currentSession.playerStatuses.map(ps => ps.playerId));
       const notInRoster = dbPlayers.filter(p => !sessionPlayerIds.has(p.playerId));
 
@@ -273,10 +273,10 @@ const App = (() => {
       html += '<div class="gameday-roster-col">';
       html += `<div class="gameday-roster-title available">Available to Play <span class="gameday-count">(${available.length})</span></div>`;
       available.forEach(ps => {
-        const color = DB.getStatusColor(ps.status);
+        const color = TrainingDB.getStatusColor(ps.status);
         html += `<div class="gameday-player">
           <span>${esc(ps.lastName)}, ${esc(ps.firstName)}</span>
-          ${ps.status !== 'available' ? `<span class="gameday-player-status" style="background:${color}">${esc(DB.getStatusLabel(ps.status))}</span>` : ''}
+          ${ps.status !== 'available' ? `<span class="gameday-player-status" style="background:${color}">${esc(TrainingDB.getStatusLabel(ps.status))}</span>` : ''}
         </div>`;
       });
       if (available.length === 0) html += '<p class="empty-msg">None</p>';
@@ -286,10 +286,10 @@ const App = (() => {
       html += '<div class="gameday-roster-col">';
       html += `<div class="gameday-roster-title not-available">Not Available <span class="gameday-count">(${notAvailable.length})</span></div>`;
       notAvailable.forEach(ps => {
-        const color = DB.getStatusColor(ps.status);
+        const color = TrainingDB.getStatusColor(ps.status);
         html += `<div class="gameday-player">
           <span>${esc(ps.lastName)}, ${esc(ps.firstName)}</span>
-          <span class="gameday-player-status" style="background:${color}">${esc(DB.getStatusLabel(ps.status))}</span>
+          <span class="gameday-player-status" style="background:${color}">${esc(TrainingDB.getStatusLabel(ps.status))}</span>
         </div>`;
       });
       if (notAvailable.length === 0) html += '<p class="empty-msg">None</p>';
@@ -385,7 +385,7 @@ const App = (() => {
   function copyFromPrevious() {
     if (!currentSession) return;
     // Find most recent session before current date
-    const sessions = DB.getSessions()
+    const sessions = TrainingDB.getSessions()
       .filter(s => s.date < currentDate)
       .sort((a, b) => b.date.localeCompare(a.date));
 
@@ -408,7 +408,7 @@ const App = (() => {
   function deleteCurrentSession() {
     if (!currentSession) return;
     if (!confirm('Delete this session?')) return;
-    DB.deleteSession(currentSession.id);
+    TrainingDB.deleteSession(currentSession.id);
     currentSession = null;
     renderDayView();
   }
@@ -440,8 +440,8 @@ const App = (() => {
 
   /* ── create session ── */
   function createSession(dateStr, type) {
-    const session = DB.createSession(dateStr, type);
-    DB.saveSession(session);
+    const session = TrainingDB.createSession(dateStr, type);
+    TrainingDB.saveSession(session);
     if (currentView === 'day') {
       showDay(dateStr);
     } else {
@@ -454,7 +454,7 @@ const App = (() => {
 
   /* ── sync players ── */
   function syncPlayers() {
-    const dbPlayers = DB.syncPlayersFromDB();
+    const dbPlayers = TrainingDB.syncPlayersFromDB();
     if (dbPlayers.length === 0) {
       showToast('No players found in ITP Database');
       return;
@@ -496,7 +496,7 @@ const App = (() => {
     const last = lastInput.value.trim();
     if (!first || !last) return;
 
-    const player = DB.addPlayer(first, last, trialCheck.checked);
+    const player = TrainingDB.addPlayer(first, last, trialCheck.checked);
     firstInput.value = '';
     lastInput.value = '';
     trialCheck.checked = false;
@@ -524,19 +524,19 @@ const App = (() => {
     const name = nameInput.value.trim();
     if (!name) return;
 
-    DB.addStaff(name, roleSelect.value);
+    TrainingDB.addStaff(name, roleSelect.value);
     nameInput.value = '';
     nameInput.focus();
     renderStaff();
   }
 
   function deleteStaffMember(id) {
-    DB.deleteStaff(id);
+    TrainingDB.deleteStaff(id);
     renderStaff();
   }
 
   function editStaffInline(id) {
-    const staff = DB.getStaff();
+    const staff = TrainingDB.getStaff();
     const person = staff.find(s => s.id === id);
     if (!person) return;
 
@@ -553,7 +553,7 @@ const App = (() => {
 
     const commit = () => {
       const val = input.value.trim();
-      if (val && val !== person.name) DB.updateStaff(id, val);
+      if (val && val !== person.name) TrainingDB.updateStaff(id, val);
       renderStaff();
     };
     input.addEventListener('blur', commit);
@@ -571,7 +571,7 @@ const App = (() => {
   }
 
   function renderStatusModal() {
-    const statuses = DB.getStatuses();
+    const statuses = TrainingDB.getStatuses();
 
     // Status list
     let listHtml = '';
@@ -605,7 +605,7 @@ const App = (() => {
   }
 
   function goToday() {
-    currentWeekStart = DB.getMonday(new Date());
+    currentWeekStart = TrainingDB.getMonday(new Date());
     showWeek();
   }
 
@@ -639,7 +639,7 @@ const App = (() => {
       const color = selectedSwatch ? selectedSwatch.dataset.color : '#9b59b6';
       if (!label) return;
 
-      if (DB.addStatus(label, color)) {
+      if (TrainingDB.addStatus(label, color)) {
         $('#new-status-label').value = '';
         renderStatusModal();
         showToast(`Status "${label}" added`);
@@ -661,7 +661,7 @@ const App = (() => {
       // Day card click (week view)
       const dayCard = e.target.closest('.day-card:not(.empty-day)');
       if (dayCard && currentView === 'week') {
-        const session = DB.getSessionByDate(dayCard.dataset.day);
+        const session = TrainingDB.getSessionByDate(dayCard.dataset.day);
         if (session) showDay(dayCard.dataset.day);
         return;
       }
@@ -697,7 +697,7 @@ const App = (() => {
       const statusDel = e.target.closest('[data-status-del]');
       if (statusDel) {
         if (confirm('Delete this status? Players with this status will be reset to Available.')) {
-          DB.deleteStatus(statusDel.dataset.statusDel);
+          TrainingDB.deleteStatus(statusDel.dataset.statusDel);
           renderStatusModal();
           if (currentSession) renderDayView();
         }
@@ -729,7 +729,5 @@ const App = (() => {
     showWeek();
   }
 
-  document.addEventListener('DOMContentLoaded', init);
-
-  return { showWeek, showDay };
+  return { init, showWeek, showDay };
 })();
