@@ -1,4 +1,4 @@
-const DB = (() => {
+const TransportDB = (() => {
   const STORAGE_KEY = 'itp_transport_plans';
 
   function uid() {

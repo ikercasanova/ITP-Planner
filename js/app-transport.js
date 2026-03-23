@@ -1,4 +1,4 @@
-const App = (() => {
+const TransportApp = (() => {
   let plan = null;
   let saveTimer = null;
 
@@ -40,7 +40,7 @@ const App = (() => {
   /* ── auto-save ── */
   function scheduleSave() {
     clearTimeout(saveTimer);
-    saveTimer = setTimeout(() => { if (plan) DB.savePlan(plan); }, 500);
+    saveTimer = setTimeout(() => { if (plan) TransportDB.savePlan(plan); }, 500);
   }
 
   /* ── render roster ── */
@@ -265,7 +265,7 @@ const App = (() => {
   /* ── plan selector ── */
   function renderPlanSelector() {
     const sel = $('#plan-select');
-    const plans = DB.getPlans();
+    const plans = TransportDB.getPlans();
     let html = '<option value="" disabled>Saved Plans</option>';
     plans.sort((a, b) => b.updatedAt.localeCompare(a.updatedAt));
     plans.forEach(p => {
@@ -294,7 +294,7 @@ const App = (() => {
     const name = nameInput.value.trim();
     if (!name || !plan) return;
 
-    plan.people.push(DB.createPerson(name, roleSelect.value));
+    plan.people.push(TransportDB.createPerson(name, roleSelect.value));
     nameInput.value = '';
     nameInput.focus();
     scheduleSave();
@@ -352,10 +352,10 @@ const App = (() => {
     if (!plan) return;
     if (type === 'van') {
       const count = plan.vehicles.filter(v => v.type === 'van').length + 1;
-      plan.vehicles.push(DB.createVehicle('van', `K\u00f6ln Van ${count}`, 9, true));
+      plan.vehicles.push(TransportDB.createVehicle('van', `K\u00f6ln Van ${count}`, 9, true));
     } else if (type === 'car') {
       const count = plan.vehicles.filter(v => v.type === 'car').length + 1;
-      plan.vehicles.push(DB.createVehicle('car', `Car ${count}`, 5, true));
+      plan.vehicles.push(TransportDB.createVehicle('car', `Car ${count}`, 5, true));
     }
     $('#add-vehicle-modal').classList.remove('visible');
     scheduleSave();
@@ -373,7 +373,7 @@ const App = (() => {
     const hasDriver = $('#custom-driver').checked;
     if (!name || !capacity || capacity < 1 || !plan) return;
 
-    plan.vehicles.push(DB.createVehicle('custom', name, capacity, hasDriver));
+    plan.vehicles.push(TransportDB.createVehicle('custom', name, capacity, hasDriver));
     $('#add-vehicle-modal').classList.remove('visible');
     $('#custom-name').value = '';
     $('#custom-capacity').value = '5';
@@ -396,19 +396,19 @@ const App = (() => {
 
   /* ── plan actions ── */
   function newPlan() {
-    plan = DB.createPlan();
-    DB.savePlan(plan);
+    plan = TransportDB.createPlan();
+    TransportDB.savePlan(plan);
     render();
   }
 
   function loadPlan(id) {
-    const loaded = DB.getPlan(id);
+    const loaded = TransportDB.getPlan(id);
     if (loaded) { plan = loaded; render(); }
   }
 
   function deletePlanById(id) {
     if (!confirm('Delete this plan?')) return;
-    DB.deletePlan(id);
+    TransportDB.deletePlan(id);
     if (plan && plan.id === id) { plan = null; render(); }
     else renderPlanSelector();
   }
@@ -563,7 +563,7 @@ const App = (() => {
     $('#plan-location').addEventListener('change', e => { if (plan) { plan.locationUrl = e.target.value; scheduleSave(); } });
     $('#plan-meeting-point').addEventListener('change', e => { if (plan) { plan.meetingPoint = e.target.value; scheduleSave(); } });
     $('#plan-meeting-time').addEventListener('change', e => { if (plan) { plan.meetingTime = e.target.value; scheduleSave(); } });
-    $('#btn-save').addEventListener('click', () => { if (plan) DB.savePlan(plan); });
+    $('#btn-save').addEventListener('click', () => { if (plan) TransportDB.savePlan(plan); });
     $('#btn-share').addEventListener('click', sharePlan);
 
     // add vehicle modal
@@ -604,10 +604,10 @@ const App = (() => {
     });
 
     // load most recent plan or start fresh
-    const plans = DB.getPlans();
+    const plans = TransportDB.getPlans();
     if (plans.length > 0) {
       plans.sort((a, b) => b.updatedAt.localeCompare(a.updatedAt));
-      plan = DB.getPlan(plans[0].id);
+      plan = TransportDB.getPlan(plans[0].id);
     }
     render();
   }
@@ -638,7 +638,5 @@ const App = (() => {
     });
   }
 
-  document.addEventListener('DOMContentLoaded', init);
-
-  return { newPlan, render };
+  return { init, newPlan, render };
 })();
