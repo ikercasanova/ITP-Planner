@@ -1,0 +1,921 @@
+/* ── reset & base ── */
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+:root {
+  --blue: #0f3460;
+  --red: #e94560;
+  --purple: #533483;
+  --dark: #111;
+  --bg: #f5f5f7;
+  --card-bg: #fff;
+  --sidebar-bg: #fafafa;
+  --border: #e0e0e0;
+  --radius: 8px;
+  --green: #2ecc71;
+  --orange: #e67e22;
+  --amber: #f39c12;
+}
+
+body {
+  font-family: 'Barlow', sans-serif;
+  background: var(--bg);
+  color: var(--dark);
+  min-height: 100vh;
+  display: flex;
+}
+
+h1, h2, h3, .sidebar-title, .role-label, .week-label, .day-header-name {
+  font-family: 'Barlow Condensed', sans-serif;
+}
+
+/* ── layout ── */
+.sidebar {
+  width: 260px;
+  min-width: 260px;
+  background: var(--sidebar-bg);
+  border-right: 1px solid var(--border);
+  padding: 20px 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  height: 100vh;
+  overflow-y: auto;
+  position: sticky;
+  top: 0;
+}
+
+.main {
+  flex: 1;
+  padding: 20px 24px;
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  min-height: 100vh;
+}
+
+/* ── sidebar header ── */
+.sidebar-title {
+  font-weight: 900;
+  font-size: 20px;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  color: var(--dark);
+}
+
+.sidebar-subtitle {
+  font-size: 11px;
+  color: #888;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+  margin-top: -4px;
+}
+
+.sidebar-section-label {
+  font-family: 'Barlow Condensed', sans-serif;
+  font-weight: 700;
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 1.5px;
+  color: #888;
+  margin-top: 4px;
+}
+
+.sidebar-divider {
+  border-top: 1px solid var(--border);
+  margin: 4px 0;
+}
+
+/* ── add staff form ── */
+.add-staff-form {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.add-staff-form input,
+.add-staff-form select {
+  font-family: 'Barlow', sans-serif;
+  font-size: 13px;
+  padding: 7px 10px;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  background: #fff;
+  outline: none;
+}
+
+.add-staff-form input:focus,
+.add-staff-form select:focus {
+  border-color: var(--blue);
+}
+
+.add-staff-form input { flex: 1; }
+.add-staff-form select { width: 100%; }
+
+.btn-add-staff {
+  font-family: 'Barlow Condensed', sans-serif;
+  font-weight: 700;
+  font-size: 13px;
+  padding: 7px 14px;
+  background: var(--dark);
+  color: #fff;
+  border: none;
+  border-radius: 6px;
+  cursor: pointer;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+.btn-add-staff:hover { background: #333; }
+
+/* ── add player form ── */
+.add-player-form {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.add-player-form input[type="text"] {
+  font-family: 'Barlow', sans-serif;
+  font-size: 13px;
+  padding: 7px 10px;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  background: #fff;
+  outline: none;
+}
+
+.add-player-form input[type="text"]:focus { border-color: var(--blue); }
+
+.trial-check {
+  font-size: 12px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  cursor: pointer;
+  color: #666;
+}
+
+.trial-check input { cursor: pointer; }
+
+/* ── trial badge ── */
+.trial-badge {
+  font-family: 'Barlow Condensed', sans-serif;
+  font-weight: 700;
+  font-size: 9px;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+  background: #3498db;
+  color: #fff;
+  padding: 1px 6px;
+  border-radius: 3px;
+  margin-left: 6px;
+  vertical-align: middle;
+}
+
+/* ── staff list ── */
+.staff-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 5px 10px;
+  border-radius: 14px;
+  color: #fff;
+  font-size: 12px;
+  font-weight: 600;
+  margin: 2px 3px;
+  user-select: none;
+  transition: transform 0.15s, box-shadow 0.15s;
+}
+
+.staff-chip:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 2px 8px rgba(0,0,0,0.15);
+}
+
+.chip-name { cursor: pointer; }
+
+.chip-del {
+  background: none;
+  border: none;
+  color: rgba(255,255,255,0.6);
+  font-size: 14px;
+  cursor: pointer;
+  padding: 0 2px;
+  line-height: 1;
+}
+
+.chip-del:hover { color: #fff; }
+
+.empty-msg {
+  color: #999;
+  font-size: 13px;
+  font-style: italic;
+  padding: 8px 0;
+}
+
+/* ── buttons ── */
+.btn {
+  font-family: 'Barlow Condensed', sans-serif;
+  font-weight: 700;
+  font-size: 13px;
+  padding: 8px 16px;
+  border: none;
+  border-radius: 6px;
+  cursor: pointer;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  transition: background 0.15s;
+}
+
+.btn-primary { background: var(--red); color: #fff; }
+.btn-primary:hover { background: #d43050; }
+
+.btn-secondary { background: var(--dark); color: #fff; }
+.btn-secondary:hover { background: #333; }
+
+.btn-outline {
+  background: transparent;
+  color: var(--dark);
+  border: 1px solid var(--border);
+}
+
+.btn-outline:hover { background: #f0f0f0; }
+
+.btn-full { width: 100%; }
+
+.btn-nav {
+  width: 36px;
+  height: 36px;
+  padding: 0;
+  font-size: 20px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* ── top bar ── */
+.top-bar {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.top-bar .spacer { flex: 1; }
+
+.week-label {
+  font-weight: 900;
+  font-size: 20px;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+}
+
+/* ── week grid ── */
+.week-grid {
+  display: grid;
+  grid-template-columns: repeat(6, 1fr);
+  gap: 12px;
+  flex: 1;
+}
+
+.day-card {
+  background: var(--card-bg);
+  border: 2px solid var(--border);
+  border-radius: var(--radius);
+  padding: 14px;
+  cursor: pointer;
+  transition: border-color 0.2s, box-shadow 0.2s;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-height: 140px;
+}
+
+.day-card:hover {
+  border-color: var(--blue);
+  box-shadow: 0 2px 12px rgba(0,0,0,0.08);
+}
+
+.day-card.today {
+  border-color: var(--red);
+  box-shadow: 0 0 0 2px rgba(233,69,96,0.15);
+}
+
+.day-card.empty-day {
+  opacity: 0.6;
+  cursor: default;
+}
+
+.day-card.empty-day:hover {
+  border-color: var(--border);
+  box-shadow: none;
+}
+
+.day-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+}
+
+.day-header-name {
+  font-weight: 700;
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+  color: #888;
+}
+
+.day-header-date {
+  font-family: 'Barlow Condensed', sans-serif;
+  font-weight: 900;
+  font-size: 22px;
+  color: var(--dark);
+}
+
+.day-badges {
+  display: flex;
+  gap: 4px;
+  flex-wrap: wrap;
+}
+
+.day-badge-gameday {
+  font-family: 'Barlow Condensed', sans-serif;
+  font-weight: 700;
+  font-size: 10px;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+  background: var(--red);
+  color: #fff;
+  padding: 2px 8px;
+  border-radius: 4px;
+}
+
+.status-summary {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+
+.status-count {
+  font-family: 'Barlow Condensed', sans-serif;
+  font-weight: 700;
+  font-size: 12px;
+  padding: 3px 9px;
+  border-radius: 10px;
+  color: #fff;
+  min-width: 24px;
+  text-align: center;
+}
+
+.day-notes-icon {
+  font-size: 11px;
+  color: #aaa;
+}
+
+.day-create-btns {
+  display: flex;
+  gap: 6px;
+  margin-top: auto;
+}
+
+.btn-create-session {
+  font-family: 'Barlow Condensed', sans-serif;
+  font-weight: 600;
+  font-size: 11px;
+  padding: 5px 10px;
+  border: 1px dashed var(--border);
+  border-radius: 6px;
+  background: transparent;
+  color: #888;
+  cursor: pointer;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  flex: 1;
+  transition: border-color 0.15s, color 0.15s;
+}
+
+.btn-create-session:hover {
+  border-color: var(--blue);
+  color: var(--blue);
+}
+
+.btn-create-session.gameday-btn:hover {
+  border-color: var(--red);
+  color: var(--red);
+}
+
+/* ── day view ── */
+.day-view {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.day-view-header {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.day-view-title {
+  font-family: 'Barlow Condensed', sans-serif;
+  font-weight: 900;
+  font-size: 22px;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+}
+
+.session-type-badge {
+  font-family: 'Barlow Condensed', sans-serif;
+  font-weight: 700;
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+  padding: 4px 12px;
+  border-radius: 4px;
+  color: #fff;
+}
+
+.session-type-badge.training { background: var(--blue); }
+.session-type-badge.gameday { background: var(--red); }
+
+.btn-delete-session {
+  font-family: 'Barlow Condensed', sans-serif;
+  font-weight: 600;
+  font-size: 11px;
+  padding: 5px 12px;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  background: transparent;
+  color: #aaa;
+  cursor: pointer;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+.btn-delete-session:hover {
+  border-color: var(--red);
+  color: var(--red);
+}
+
+/* ── game day extras ── */
+.gameday-info {
+  display: flex;
+  align-items: flex-end;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.gameday-field {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  flex: 1;
+  min-width: 160px;
+}
+
+.gameday-field label {
+  font-family: 'Barlow Condensed', sans-serif;
+  font-weight: 700;
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+  color: #888;
+}
+
+.gameday-field input {
+  font-family: 'Barlow', sans-serif;
+  font-size: 13px;
+  padding: 7px 10px;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  background: #fff;
+  outline: none;
+}
+
+.gameday-field input:focus { border-color: var(--blue); }
+
+.gameday-time { flex: 0 0 auto; min-width: 100px; }
+
+/* ── bulk actions ── */
+.bulk-actions {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.btn-bulk {
+  font-family: 'Barlow Condensed', sans-serif;
+  font-weight: 600;
+  font-size: 11px;
+  padding: 6px 14px;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  background: #fff;
+  color: var(--dark);
+  cursor: pointer;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  transition: border-color 0.15s;
+}
+
+.btn-bulk:hover { border-color: var(--blue); }
+
+/* ── player roster table ── */
+.roster-section {
+  background: var(--card-bg);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  overflow: hidden;
+}
+
+.roster-group-header {
+  font-family: 'Barlow Condensed', sans-serif;
+  font-weight: 700;
+  font-size: 12px;
+  text-transform: uppercase;
+  letter-spacing: 1.5px;
+  padding: 10px 16px;
+  background: var(--dark);
+  color: #fff;
+}
+
+.roster-row {
+  display: flex;
+  align-items: center;
+  padding: 8px 16px;
+  border-bottom: 1px solid #f0f0f0;
+  gap: 12px;
+}
+
+.roster-row:last-child { border-bottom: none; }
+
+.roster-row:hover { background: #fafafa; }
+
+.roster-player-name {
+  font-weight: 600;
+  font-size: 13px;
+  flex: 1;
+  min-width: 120px;
+}
+
+.roster-player-pos {
+  font-size: 12px;
+  color: #888;
+  width: 80px;
+}
+
+.roster-status-chip {
+  font-family: 'Barlow Condensed', sans-serif;
+  font-weight: 600;
+  font-size: 11px;
+  padding: 4px 12px;
+  border-radius: 12px;
+  color: #fff;
+  cursor: pointer;
+  position: relative;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  border: none;
+  transition: filter 0.15s;
+}
+
+.roster-status-chip:hover { filter: brightness(1.15); }
+
+/* ── inline status picker ── */
+.roster-row { cursor: pointer; }
+
+.roster-row-active {
+  background: #f0f0f2 !important;
+}
+
+.status-picker {
+  display: flex;
+  gap: 6px;
+  padding: 8px 16px 12px;
+  flex-wrap: wrap;
+  background: #f0f0f2;
+  border-bottom: 1px solid #e0e0e0;
+}
+
+.status-pick {
+  font-family: 'Barlow Condensed', sans-serif;
+  font-weight: 600;
+  font-size: 12px;
+  padding: 6px 14px;
+  border-radius: 16px;
+  color: #fff;
+  border: 2px solid transparent;
+  cursor: pointer;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  transition: transform 0.1s, filter 0.1s;
+}
+
+.status-pick:hover {
+  transform: scale(1.08);
+  filter: brightness(1.1);
+}
+
+.status-pick-active {
+  border-color: var(--dark);
+  transform: scale(1.08);
+}
+
+/* ── staff checklist ── */
+.staff-section {
+  background: var(--card-bg);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 16px;
+}
+
+.staff-section-title {
+  font-family: 'Barlow Condensed', sans-serif;
+  font-weight: 700;
+  font-size: 12px;
+  text-transform: uppercase;
+  letter-spacing: 1.5px;
+  color: #888;
+  margin-bottom: 10px;
+}
+
+.staff-check-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 0;
+}
+
+.staff-check-row label {
+  font-size: 13px;
+  font-weight: 500;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.staff-check-row input[type="checkbox"] {
+  width: 16px;
+  height: 16px;
+  accent-color: var(--green);
+  cursor: pointer;
+}
+
+.staff-role-tag {
+  font-family: 'Barlow Condensed', sans-serif;
+  font-weight: 600;
+  font-size: 10px;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+  color: #fff;
+  padding: 1px 6px;
+  border-radius: 3px;
+}
+
+/* ── game day roster summary ── */
+.gameday-roster {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 12px;
+}
+
+.gameday-roster-col {
+  background: var(--card-bg);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 14px;
+}
+
+.gameday-roster-title {
+  font-family: 'Barlow Condensed', sans-serif;
+  font-weight: 700;
+  font-size: 12px;
+  text-transform: uppercase;
+  letter-spacing: 1.5px;
+  margin-bottom: 10px;
+  padding-bottom: 8px;
+  border-bottom: 2px solid var(--border);
+}
+
+.gameday-roster-title.available { color: var(--green); border-color: var(--green); }
+.gameday-roster-title.not-available { color: #e74c3c; border-color: #e74c3c; }
+.gameday-roster-title.not-in-roster { color: #999; border-color: #ddd; }
+
+.gameday-player {
+  font-size: 13px;
+  padding: 4px 0;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.gameday-player-status {
+  font-family: 'Barlow Condensed', sans-serif;
+  font-weight: 600;
+  font-size: 9px;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  padding: 1px 6px;
+  border-radius: 3px;
+  color: #fff;
+}
+
+.gameday-count {
+  font-family: 'Barlow Condensed', sans-serif;
+  font-weight: 600;
+  font-size: 11px;
+  color: #aaa;
+}
+
+/* ── notes section ── */
+.notes-section {
+  background: var(--card-bg);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 16px;
+}
+
+.notes-label {
+  font-family: 'Barlow Condensed', sans-serif;
+  font-weight: 700;
+  font-size: 12px;
+  text-transform: uppercase;
+  letter-spacing: 1.5px;
+  color: #888;
+  margin-bottom: 8px;
+}
+
+.notes-textarea {
+  width: 100%;
+  min-height: 100px;
+  font-family: 'Barlow', sans-serif;
+  font-size: 13px;
+  padding: 10px;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  outline: none;
+  resize: vertical;
+}
+
+.notes-textarea:focus { border-color: var(--blue); }
+
+/* ── modal ── */
+.modal-overlay {
+  display: none;
+  position: fixed;
+  inset: 0;
+  background: rgba(0,0,0,0.4);
+  z-index: 100;
+  align-items: center;
+  justify-content: center;
+}
+
+.modal-overlay.visible { display: flex; }
+
+.modal {
+  background: #fff;
+  border-radius: 12px;
+  padding: 24px;
+  width: 380px;
+  max-width: 90vw;
+  max-height: 80vh;
+  overflow-y: auto;
+}
+
+.modal h3 {
+  font-weight: 900;
+  font-size: 18px;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+  margin-bottom: 16px;
+}
+
+/* ── status management ── */
+.status-item {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 0;
+  border-bottom: 1px solid #f0f0f0;
+}
+
+.status-item:last-child { border-bottom: none; }
+
+.status-swatch {
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+}
+
+.status-label-text {
+  font-size: 13px;
+  font-weight: 600;
+  flex: 1;
+}
+
+.status-default-tag {
+  font-size: 10px;
+  color: #aaa;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+.status-del-btn {
+  background: none;
+  border: none;
+  color: #ccc;
+  font-size: 16px;
+  cursor: pointer;
+  padding: 0 4px;
+  line-height: 1;
+}
+
+.status-del-btn:hover { color: var(--red); }
+
+.add-status-form {
+  margin-top: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.add-status-form input {
+  font-family: 'Barlow', sans-serif;
+  font-size: 13px;
+  padding: 7px 10px;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  outline: none;
+}
+
+.add-status-form input:focus { border-color: var(--blue); }
+
+.color-swatches {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.color-swatch {
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  border: 2px solid transparent;
+  cursor: pointer;
+  transition: border-color 0.15s, transform 0.15s;
+}
+
+.color-swatch:hover { transform: scale(1.15); }
+.color-swatch.selected { border-color: var(--dark); transform: scale(1.15); }
+
+/* ── toast ── */
+.toast {
+  position: fixed;
+  bottom: 24px;
+  left: 50%;
+  transform: translateX(-50%) translateY(80px);
+  background: var(--dark);
+  color: #fff;
+  padding: 10px 24px;
+  border-radius: 8px;
+  font-size: 13px;
+  font-weight: 600;
+  z-index: 200;
+  transition: transform 0.3s ease;
+  pointer-events: none;
+}
+
+.toast.visible {
+  transform: translateX(-50%) translateY(0);
+}
+
+/* ── inline edit ── */
+.inline-edit {
+  font-family: 'Barlow', sans-serif;
+  font-size: 13px;
+  padding: 3px 6px;
+  border: 1px solid var(--blue);
+  border-radius: 4px;
+  outline: none;
+  width: 120px;
+}
+
+/* ── no session day view state ── */
+.no-session {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 16px;
+  padding: 60px 20px;
+  color: #999;
+  font-style: italic;
+}
+
+.no-session-btns {
+  display: flex;
+  gap: 10px;
+}
