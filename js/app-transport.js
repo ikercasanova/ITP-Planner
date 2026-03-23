@@ -578,6 +578,7 @@ const TransportApp = (() => {
 
     // delegation for dynamic elements
     document.addEventListener('click', e => {
+      if (document.getElementById('main-transport').style.display === 'none') return;
       const delPerson = e.target.closest('[data-person-del]');
       if (delPerson) { deletePerson(delPerson.dataset.personDel); return; }
 

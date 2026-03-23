@@ -193,8 +193,8 @@
     }
 
     document.addEventListener('DOMContentLoaded', () => {
-      TrainingApp.init();
-      TransportApp.init();
+      try { TrainingApp.init(); } catch(e) { console.error('TrainingApp init failed:', e); }
+      try { TransportApp.init(); } catch(e) { console.error('TransportApp init failed:', e); }
       switchTab('training');
     });
   </script>

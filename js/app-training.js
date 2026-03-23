@@ -650,6 +650,7 @@ const TrainingApp = (() => {
 
     // Event delegation
     document.addEventListener('click', e => {
+      if (document.getElementById('main-training').style.display === 'none') return;
       // Create session
       const createBtn = e.target.closest('[data-create]');
       if (createBtn) {
@@ -715,6 +716,7 @@ const TrainingApp = (() => {
 
     // Keyboard navigation
     document.addEventListener('keydown', e => {
+      if (document.getElementById('main-training').style.display === 'none') return;
       if (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA') return;
 
       if (currentView === 'day') {
