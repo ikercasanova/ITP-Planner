@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ITP Planner</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@400;600;700;900&family=Barlow:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/app.css">
+</head>
+<body>
+
+  <!-- Sidebar -->
+  <aside class="sidebar">
+    <div class="sidebar-title">ITP Planner</div>
+    <div class="sidebar-subtitle">1. FC K&ouml;ln ITP</div>
+
+    <!-- Tab bar -->
+    <div class="tab-bar">
+      <button class="tab-btn active" data-tab="training" onclick="switchTab('training')">&#x1F4CB; Training</button>
+      <button class="tab-btn" data-tab="transport" onclick="switchTab('transport')">&#x1F690; Transport</button>
+    </div>
+
+    <!-- Training sidebar content -->
+    <div id="sidebar-training">
+      <div class="sidebar-section-label">Coaching Staff</div>
+      <div class="add-staff-form">
+        <input type="text" id="staff-name" placeholder="Name">
+        <select id="staff-role">
+          <option value="coach">Coach</option>
+          <option value="staff">Staff</option>
+        </select>
+        <button class="btn-add-staff" id="btn-add-staff">+ Add Staff</button>
+      </div>
+      <div id="staff-list"></div>
+
+      <div class="sidebar-divider"></div>
+
+      <div class="sidebar-section-label">Players</div>
+      <div class="add-player-form">
+        <input type="text" id="player-first" placeholder="First name">
+        <input type="text" id="player-last" placeholder="Last name">
+        <label class="trial-check"><input type="checkbox" id="player-trial"> Trial player</label>
+        <button class="btn-add-staff" id="btn-add-player">+ Add Player</button>
+      </div>
+
+      <div class="sidebar-divider"></div>
+
+      <button class="btn btn-outline btn-full" id="btn-sync">&#x1F504; Sync Players from DB</button>
+      <button class="btn btn-outline btn-full" id="btn-manage-statuses">&#x2699; Manage Statuses</button>
+    </div>
+
+    <!-- Transport sidebar content -->
+    <div id="sidebar-transport" style="display:none">
+      <div class="add-person-form">
+        <div class="add-person-row">
+          <input type="text" id="person-name" placeholder="Name">
+          <select id="person-role">
+            <option value="player">Player</option>
+            <option value="coach">Coach</option>
+            <option value="staff">Staff</option>
+          </select>
+        </div>
+        <button class="btn-add-person" id="btn-add-person">+ Add Person</button>
+      </div>
+      <div class="roster" id="roster-list">
+        <p class="empty-msg">Add players and staff to get started</p>
+      </div>
+    </div>
+  </aside>
+
+  <!-- Training main -->
+  <main class="main" id="main-training">
+    <div class="top-bar">
+      <button class="btn btn-outline btn-nav" id="btn-prev-week">&lsaquo;</button>
+      <span class="week-label" id="week-label"></span>
+      <button class="btn btn-outline btn-nav" id="btn-next-week">&rsaquo;</button>
+      <button class="btn btn-outline" id="btn-today">Today</button>
+      <div class="spacer"></div>
+    </div>
+    <div id="view-container"></div>
+  </main>
+
+  <!-- Transport main -->
+  <main class="main" id="main-transport" style="display:none">
+    <div class="tp-top-bar">
+      <input type="text" id="plan-title" placeholder="Plan Title" value="Game Day">
+      <input type="date" id="plan-date">
+      <select id="plan-select"><option value="" disabled selected>Saved Plans</option></select>
+      <div class="spacer"></div>
+      <button class="btn btn-outline" id="btn-new-plan">New Plan</button>
+      <button class="btn btn-primary" id="btn-add-vehicle">+ Vehicle</button>
+      <button class="btn btn-secondary" id="btn-save">Save</button>
+    </div>
+
+    <div class="game-info">
+      <div class="game-info-field">
+        <label for="plan-opponent">&#x1F3C6; Opponent</label>
+        <input type="text" id="plan-opponent" placeholder="e.g., Bayer Leverkusen">
+      </div>
+      <div class="game-info-field game-info-time">
+        <label for="plan-kickoff">&#x23F0; Kick-off</label>
+        <input type="time" id="plan-kickoff">
+      </div>
+      <div class="game-info-field">
+        <label for="plan-location">&#x1F4CD; Location</label>
+        <input type="url" id="plan-location" placeholder="Google Maps link">
+      </div>
+      <button class="btn btn-share" id="btn-share">&#x1F4CB; Share Plan</button>
+    </div>
+
+    <div class="game-info">
+      <div class="game-info-field">
+        <label for="plan-meeting-point">&#x1F4CD; Default Meeting Point</label>
+        <input type="text" id="plan-meeting-point" placeholder="e.g., FC Geißbockheim parking lot">
+      </div>
+      <div class="game-info-field game-info-time">
+        <label for="plan-meeting-time">&#x23F0; Meeting Time</label>
+        <input type="time" id="plan-meeting-time">
+      </div>
+    </div>
+
+    <div id="vehicle-grid">
+      <div class="empty-vehicle"><p>Add a vehicle to begin planning</p></div>
+    </div>
+  </main>
+
+  <!-- Training: Status Management Modal -->
+  <div class="modal-overlay" id="status-modal">
+    <div class="modal">
+      <h3>Manage Statuses</h3>
+      <div id="status-list"></div>
+      <div class="add-status-form">
+        <input type="text" id="new-status-label" placeholder="Status name">
+        <div class="color-swatches" id="color-swatches"></div>
+        <button class="btn btn-primary btn-full" id="btn-add-status">+ Add Status</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Transport: Add Vehicle Modal -->
+  <div class="modal-overlay" id="add-vehicle-modal">
+    <div class="modal">
+      <h3>Add Vehicle</h3>
+      <div class="modal-options">
+        <button class="modal-option" id="btn-add-van">
+          <span class="opt-icon">&#x1F690;</span>
+          <div class="opt-info">
+            <div class="opt-label">K&ouml;ln Van</div>
+            <div class="opt-desc">Driver + 8 passengers</div>
+          </div>
+        </button>
+        <button class="modal-option" id="btn-add-car">
+          <span class="opt-icon">&#x1F697;</span>
+          <div class="opt-info">
+            <div class="opt-label">Car</div>
+            <div class="opt-desc">Driver + 4 passengers</div>
+          </div>
+        </button>
+        <button class="modal-option" id="btn-show-custom">
+          <span class="opt-icon">&#x2709;</span>
+          <div class="opt-info">
+            <div class="opt-label">Custom</div>
+            <div class="opt-desc">Define your own transport</div>
+          </div>
+        </button>
+      </div>
+      <div id="custom-fields" style="display:none">
+        <input type="text" id="custom-name" placeholder="Transport name">
+        <input type="number" id="custom-capacity" placeholder="Capacity" value="5" min="1" max="50">
+        <label><input type="checkbox" id="custom-driver"> Has driver slot</label>
+        <button class="btn btn-primary" id="btn-add-custom" style="margin-top:4px">Add</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast (shared) -->
+  <div class="toast" id="toast"></div>
+
+  <script src="js/data-training.js"></script>
+  <script src="js/data-transport.js"></script>
+  <script src="js/app-training.js"></script>
+  <script src="js/app-transport.js"></script>
+  <script>
+    function switchTab(tab) {
+      document.querySelectorAll('.tab-btn').forEach(b =>
+        b.classList.toggle('active', b.dataset.tab === tab));
+      document.getElementById('sidebar-training').style.display = tab === 'training' ? '' : 'none';
+      document.getElementById('sidebar-transport').style.display = tab === 'transport' ? '' : 'none';
+      document.getElementById('main-training').style.display = tab === 'training' ? '' : 'none';
+      document.getElementById('main-transport').style.display = tab === 'transport' ? '' : 'none';
+    }
+
+    document.addEventListener('DOMContentLoaded', () => {
+      TrainingApp.init();
+      TransportApp.init();
+      switchTab('training');
+    });
+  </script>
+</body>
+</html>
