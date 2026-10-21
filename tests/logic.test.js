@@ -153,16 +153,79 @@ test('setSeats trims overflow passengers', () => {
 
 test('removed person is dropped from travellers and seats', () => {
   const f = fixtures();
+  f.coaches[0].defaultTasks = ['First-aid kit'];
   const g = newGame(f);
   coming(g, [...f.coaches, ...f.staff]);
+  g.playersOut = [f.players[1].id];
   const v = g.vehicles[0];
   Logic.seat(g, f.coaches[0].id, v.id, true, f.roster);
-  const gone = f.coaches[0];
-  const roster = f.roster.filter(p => p.id !== gone.id);
+  Logic.seat(g, f.players[0].id, v.id, false, f.roster);
+  Logic.refreshSnapshot(g, f.roster, TODAY);
+  const goneDriver = f.coaches[0];
+  const gonePassenger = f.players[0];
+  const gonePlayerOut = f.players[1];
+  const roster = f.roster.filter(p => ![goneDriver.id, gonePassenger.id, gonePlayerOut.id].includes(p.id));
   Logic.refreshSnapshot(g, roster, TODAY);
   assert.equal(v.driverId, null);
-  assert.ok(!Logic.travellers(g, roster, TODAY).includes(gone.id));
-  assert.ok(!(gone.id in g.attendance));
+  assert.ok(!v.passengerIds.includes(gonePassenger.id));
+  assert.ok(!g.playersOut.includes(gonePlayerOut.id));
+  assert.ok(!g.tasks.some(t => t.personId === goneDriver.id));
+  assert.ok(!Logic.travellers(g, roster, TODAY).includes(goneDriver.id));
+  assert.ok(!(goneDriver.id in g.attendance));
+  assert.equal(g.snapshot.names[goneDriver.id], 'Coach A');
+  assert.equal(Logic.nameOf(goneDriver.id, g, roster), 'Coach A');
+});
+
+test('seating a second driver unseats the first', () => {
+  const f = fixtures();
+  const g = newGame(f);
+  const v = g.vehicles[0];
+  Logic.seat(g, f.coaches[0].id, v.id, true, f.roster);
+  assert.equal(Logic.seat(g, f.coaches[1].id, v.id, true, f.roster).ok, true);
+  assert.equal(v.driverId, f.coaches[1].id);
+  assert.ok(!v.passengerIds.includes(f.coaches[0].id));
+  coming(g, f.coaches);
+  assert.ok(Logic.unseated(g, f.roster, TODAY).includes(f.coaches[0].id));
+});
+
+test('driver swap works in a full van', () => {
+  const f = fixtures();
+  const g = newGame(f);
+  const v = g.vehicles[0];
+  Logic.seat(g, f.coaches[0].id, v.id, true, f.roster);
+  for (let i = 0; i < 8; i++) Logic.seat(g, f.players[i].id, v.id, false, f.roster);
+  assert.equal(Logic.seat(g, f.coaches[1].id, v.id, true, f.roster).ok, true);
+  assert.equal(v.driverId, f.coaches[1].id);
+  assert.equal(v.passengerIds.length, 8);
+});
+
+test('passenger promoted to driver is not double-counted', () => {
+  const f = fixtures();
+  const g = newGame(f);
+  const v = g.vehicles[0];
+  Logic.seat(g, f.coaches[0].id, v.id, true, f.roster);
+  Logic.seat(g, f.staff[0].id, v.id, false, f.roster);
+  assert.equal(Logic.seat(g, f.staff[0].id, v.id, true, f.roster).ok, true);
+  assert.equal(v.driverId, f.staff[0].id);
+  assert.ok(!v.passengerIds.includes(f.staff[0].id));
+  assert.ok(!v.passengerIds.includes(f.coaches[0].id));
+});
+
+test('passengers are capped at seats-1 even with no driver', () => {
+  const f = fixtures();
+  const g = newGame(f);
+  const v = g.vehicles[0];
+  for (let i = 0; i < 8; i++) assert.equal(Logic.seat(g, f.players[i].id, v.id, false, f.roster).ok, true);
+  assert.deepEqual(Logic.seat(g, f.players[8].id, v.id, false, f.roster), { ok: false, error: 'Van is full' });
+  assert.equal(v.passengerIds.length, 8);
+});
+
+test('driver seating requires a roster', () => {
+  const f = fixtures();
+  const g = newGame(f);
+  const v = g.vehicles[0];
+  assert.deepEqual(Logic.seat(g, f.players[0].id, v.id, true), { ok: false, error: 'Roster required' });
+  assert.equal(v.driverId, null);
 });
 
 test('past game keeps snapshot names and travellers', () => {

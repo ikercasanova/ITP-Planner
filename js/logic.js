@@ -104,19 +104,18 @@ const Logic = (function () {
     return game;
   }
 
-  // roster (5th arg) is needed to know a person's role for the players-cannot-drive rule
+  // Passenger capacity is seats-1 (one seat is the driver's). Driving needs `roster` to check the role;
+  // a new driver displaces the current one, who becomes unseated.
   function seat(game, personId, vehicleId, asDriver, roster) {
     const v = game.vehicles.find(x => x.id === vehicleId);
     if (!v) return { ok: false, error: 'Vehicle not found' };
-    if (asDriver && roster) {
+    if (asDriver) {
+      if (!roster) return { ok: false, error: 'Roster required' };
       const p = roster.find(x => x.id === personId);
       if (p && p.role === 'player') return { ok: false, error: 'Players cannot drive' };
+    } else if (v.passengerIds.filter(id => id !== personId).length >= v.seats - 1) {
+      return { ok: false, error: 'Van is full' };
     }
-    const others = (v.driverId && v.driverId !== personId ? 1 : 0)
-      + v.passengerIds.filter(id => id !== personId).length;
-    // a displaced driver does not count when a new driver takes the wheel
-    const occupied = asDriver && v.driverId && v.driverId !== personId ? others - 1 : others;
-    if (occupied >= v.seats) return { ok: false, error: 'Van is full' };
     unseat(game, personId);
     if (asDriver) {
       v.driverId = personId;
