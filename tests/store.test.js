@@ -85,7 +85,7 @@ test('export then import round-trips', () => {
   fresh();
   Store.saveRoster([person]);
   Store.saveSettings({ departments: [], contacts: [] });
-  Store.saveGame({ id: 'g1', date: '2026-03-01' });
+  Store.saveGame({ id: 'g1', date: '2026-03-01', vehicles: [], tasks: [] });
   const dump = Store.exportAll();
   assert.equal(dump.app, 'game-day-planner');
   assert.equal(dump.version, 1);
@@ -114,4 +114,28 @@ test('legacy key is never written', () => {
   Store.readLegacyPlans();
   Store.importAll(Store.exportAll());
   assert.equal(s._data.itp_transport_plans, LEGACY);
+});
+
+test('importAll rejects malformed games', () => {
+  fresh();
+  Store.saveRoster([person]);
+  const base = { app: 'game-day-planner', version: 1, roster: [], settings: null };
+  const good = { id: 'g', date: '2026-01-01', vehicles: [], tasks: [] };
+  [null, 5, { ...good, id: 1 }, { ...good, date: undefined }, { ...good, vehicles: {} }, { ...good, tasks: undefined }]
+    .forEach(bad => {
+      const r = Store.importAll({ ...base, games: [bad] });
+      assert.deepEqual(r, { ok: false, error: 'Backup data is malformed.' });
+    });
+  assert.deepEqual(Store.getRoster(), [person]);
+  assert.deepEqual(Store.importAll({ ...base, games: [good] }), { ok: true });
+});
+
+test('Model.loadSettings persists defaults so ids are stable across loads', () => {
+  const Model = require('../js/model.js');
+  fresh();
+  const a = Model.loadSettings(Store);
+  const b = Model.loadSettings(Store);
+  assert.deepEqual(a.departments.map(d => d.id), b.departments.map(d => d.id));
+  assert.deepEqual(a.contacts.map(c => c.id), b.contacts.map(c => c.id));
+  assert.ok(Store.getSettings());
 });

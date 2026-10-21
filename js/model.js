@@ -32,6 +32,14 @@ const Model = (function () {
     return { ...base, ...saved, howTo: { ...base.howTo, ...(saved.howTo || {}) } };
   }
 
+  // Loads settings from a store; on first run the generated defaults are persisted so ids stay stable.
+  function loadSettings(store) {
+    const saved = store.getSettings();
+    const settings = withDefaults(saved);
+    if (!saved) store.saveSettings(settings);
+    return settings;
+  }
+
   function createPerson(name, role, departmentId = null) {
     return { id: uid(), name, role, departmentId, defaultTasks: [] };
   }
@@ -78,7 +86,7 @@ const Model = (function () {
     };
   }
 
-  return { uid, defaultSettings, withDefaults, createPerson, createVehicle, createGame };
+  return { uid, defaultSettings, withDefaults, loadSettings, createPerson, createVehicle, createGame };
 })();
 
 if (typeof module !== 'undefined') module.exports = Model;

@@ -82,6 +82,9 @@ const Store = (function () {
     if (!Array.isArray(obj.roster) || !Array.isArray(obj.games) || !settingsOk) {
       return { ok: false, error: 'Backup data is malformed.' };
     }
+    const gamesOk = obj.games.every(g => g && typeof g === 'object' && typeof g.id === 'string' &&
+      typeof g.date === 'string' && Array.isArray(g.vehicles) && Array.isArray(g.tasks));
+    if (!gamesOk) return { ok: false, error: 'Backup data is malformed.' };
     saveRoster(obj.roster);
     saveSettings(obj.settings);
     write(KEYS.games, obj.games);

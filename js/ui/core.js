@@ -39,7 +39,7 @@ const UI = (function () {
 
   function loadState() {
     state.roster = Store.getRoster();
-    state.settings = Model.withDefaults(Store.getSettings());
+    state.settings = Model.loadSettings(Store);
     state.today = localToday();
   }
   function saveRoster() { Store.saveRoster(state.roster); }

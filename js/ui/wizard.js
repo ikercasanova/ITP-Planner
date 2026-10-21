@@ -155,7 +155,7 @@ window.Wizard = (function () {
       '<div class="veh-top"><input type="text" class="veh-name" value="' + esc(v.name) + '" aria-label="Vehicle name">' +
       '<button class="icon-btn" data-del aria-label="Delete vehicle">&times;</button></div>' +
       '<div class="veh-bottom"><div class="stepper"><button type="button" data-dec aria-label="Fewer seats">&minus;</button>' +
-      '<span class="stepper-val">' + v.seats + ' seats</span>' +
+      '<span class="stepper-val">' + esc(v.seats) + ' seats</span>' +
       '<button type="button" data-inc aria-label="More seats">+</button></div>' +
       '<label class="check-row inline"><input type="checkbox" data-conf' + (v.confirmed ? ' checked' : '') +
       '><span>Confirmed</span></label></div></div>';

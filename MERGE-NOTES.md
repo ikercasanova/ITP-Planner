@@ -57,5 +57,8 @@ Contacts (phone, email, which ones show on the Keys and Vans steps) live in `Set
 
 ## Other
 
+- The one-time import of people from the old Transport Planner is guarded by `settings.legacyImported` (saved with settings). Once set it never re-runs, even if the roster is later emptied. After the merge you can drop the legacy import in `js/app.js` and `readLegacyPlans`.
+- `Model.loadSettings(Store)` persists the generated default settings on first run so department/contact ids stay stable.
+
 - Backup and restore (Settings tab) use `exportAll` / `importAll`.
 - Pure modules (`store`, `model`, `logic`, `share`) also load in Node; tests: `node --test tests/*.test.js`.
