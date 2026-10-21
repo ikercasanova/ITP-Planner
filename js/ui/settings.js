@@ -54,7 +54,7 @@
     });
 
     h += '<h3 class="section-label">How-to text</h3>' + STEPS.map(st =>
-      '<div class="set-card"><label class="field"><span>' + cap(st) + '</span><textarea data-howto="' + st + '" rows="3">' + esc(s.howTo[st]) + '</textarea></label>' +
+      '<div class="set-card"><label class="field"><span>' + cap(st) + '</span><textarea data-howto="' + st + '" rows="3">' + esc(s.howTo[st] || '') + '</textarea></label>' +
       '<button type="button" class="btn btn-ghost" data-reset="' + st + '">Reset to default</button></div>').join('');
 
     h += '<h3 class="section-label">Departments</h3><div id="s-depts">' + s.departments.map(d =>
@@ -88,8 +88,14 @@
 
     view.querySelectorAll('#s-contacts .set-card').forEach(card => {
       const c = s.contacts.find(x => x.id === card.dataset.id);
-      card.querySelectorAll('input[data-k]').forEach(i => i.oninput = () => { c[i.dataset.k] = i.value; save(); });
-      card.querySelectorAll('input[data-k="name"]').forEach(i => i.onchange = again);
+      card.querySelectorAll('input[data-k]').forEach(i => i.oninput = () => {
+        c[i.dataset.k] = i.value; save();
+        if (i.dataset.k === 'name') {
+          view.querySelectorAll('[data-cid]').forEach(chip => {
+            if (chip.dataset.cid === c.id) chip.textContent = c.name || 'Unnamed';
+          });
+        }
+      });
       $('[data-rm-contact]', card).onclick = () => {
         s.contacts = s.contacts.filter(x => x.id !== c.id);
         Object.keys(s.stepContacts).forEach(k => { s.stepContacts[k] = (s.stepContacts[k] || []).filter(id => id !== c.id); });
@@ -148,9 +154,14 @@
     view.querySelectorAll('#s-veh .set-card').forEach(card => {
       const v = s.standingVehicles.find(x => x.id === card.dataset.id);
       $('[data-vname]', card).oninput = e => { v.name = e.target.value; save(); };
-      $('[data-vseats]', card).oninput = e => {
-        const n = parseInt(e.target.value, 10);
+      const seats = $('[data-vseats]', card);
+      seats.oninput = () => {
+        const n = parseInt(seats.value, 10);
         if (n >= 2 && n <= 20) { v.seats = n; save(); }
+      };
+      seats.onchange = () => {
+        const n = Math.min(20, Math.max(2, parseInt(seats.value, 10) || v.seats || 2));
+        v.seats = n; seats.value = n; save();
       };
       $('[data-rm-veh]', card).onclick = () => { s.standingVehicles = s.standingVehicles.filter(x => x.id !== v.id); save(); again(); };
     });
