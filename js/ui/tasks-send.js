@@ -62,7 +62,7 @@
       if (lost.length) {
         html += '<section class="task-group"><h3 class="task-group-title">Other</h3>' +
           lost.map(t => (t.personId ? '<div class="task-person"><span class="task-person-name">' +
-            esc(Logic.nameOf(t.personId, game, state.roster)) + '</span></div>' : '') + taskRow(t, game)).join('') + '</section>';
+            esc(Logic.nameOf(t.personId, game, state.roster, state.today)) + '</span></div>' : '') + taskRow(t, game)).join('') + '</section>';
       }
     }
     c.innerHTML = html;

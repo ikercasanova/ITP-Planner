@@ -73,3 +73,10 @@ test('warnings lists unseated, no driver, unconfirmed', () => {
   assert.ok(w.includes('No driver: ITP Bus'));
   assert.ok(w.includes('Not confirmed: ITP Bus'));
 });
+
+test('tasks of a deleted department appear under OTHER', () => {
+  const { settings, roster, game } = setup();
+  game.tasks.push({ id: 'tx', text: 'Orphan task', departmentId: 'gone-dept', personId: null, done: false });
+  const m = Share.buildMessage(game, roster, settings, TODAY);
+  assert.ok(m.includes('*OTHER:* Orphan task'));
+});

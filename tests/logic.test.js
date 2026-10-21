@@ -85,7 +85,7 @@ test('seatSummary counts seats and drivers', () => {
   assert.equal(s.drivers, 3);
   assert.equal(s.vehicles, 3);
   assert.equal(s.driversShort, 0);
-  assert.equal(s.suggestion, 'Add 1 more van(s)');
+  assert.equal(s.suggestion, 'Add 1 car or 1 more van');
 });
 
 test('seatSummary flags missing drivers', () => {
@@ -280,4 +280,78 @@ test('peopleFromLegacy dedupes by name, ignores existing roster', () => {
   assert.equal(out.length, 1);
   assert.equal(out[0].name, 'Ana');
   assert.equal(out[0].departmentId, null);
+});
+
+// ---- final review fixes ----
+function seatedSetOf(g) {
+  const s = new Set();
+  g.vehicles.forEach(v => { if (v.driverId) s.add(v.driverId); v.passengerIds.forEach(id => s.add(id)); });
+  return s;
+}
+
+test('coach switched to not coming is unseated everywhere and the message agrees', () => {
+  const Share = require('../js/share.js');
+  const f = fixtures();
+  const g = newGame(f);
+  coming(g, [f.coaches[0], f.coaches[1]]);
+  const v = g.vehicles[0];
+  Logic.seat(g, f.coaches[0].id, v.id, true, f.roster);
+  Logic.seat(g, f.coaches[1].id, v.id, false, f.roster);
+  g.attendance[f.coaches[0].id] = 'not';
+  g.attendance[f.coaches[1].id] = 'own';
+  Logic.refreshSnapshot(g, f.roster, TODAY);
+  assert.equal(v.driverId, null);
+  assert.ok(!v.passengerIds.includes(f.coaches[1].id));
+  assert.ok(!seatedSetOf(g).has(f.coaches[0].id));
+  const msg = Share.buildMessage(g, f.roster, f.settings, TODAY);
+  assert.ok(!msg.includes('Driver: Coach A'));
+  assert.ok(msg.includes('Driver: (empty)'));
+  assert.ok(Share.warnings(g, f.roster, TODAY).some(w => w.startsWith('No driver')));
+  assert.equal(Logic.seatSummary(g, f.roster, TODAY).people, Logic.travellers(g, f.roster, TODAY).length);
+  assert.ok(!Logic.unseated(g, f.roster, TODAY).includes(f.coaches[0].id));
+});
+
+test('player taken off the trip is unseated', () => {
+  const f = fixtures();
+  const g = newGame(f);
+  const v = g.vehicles[0];
+  Logic.seat(g, f.players[0].id, v.id, false, f.roster);
+  g.playersOut.push(f.players[0].id);
+  Logic.refreshSnapshot(g, f.roster, TODAY);
+  assert.ok(!v.passengerIds.includes(f.players[0].id));
+});
+
+test('staff who becomes a player stops driving', () => {
+  const f = fixtures();
+  const g = newGame(f);
+  coming(g, [f.coaches[0]]);
+  const v = g.vehicles[0];
+  Logic.seat(g, f.coaches[0].id, v.id, true, f.roster);
+  const roster2 = f.roster.map(p => (p.id === f.coaches[0].id ? { ...p, role: 'player' } : p));
+  Logic.refreshSnapshot(g, roster2, TODAY);
+  assert.equal(v.driverId, null);
+});
+
+test('past game nameOf prefers snapshot names', () => {
+  const f = fixtures();
+  const g = newGame(f);
+  coming(g, [f.coaches[0]]);
+  Logic.refreshSnapshot(g, f.roster, TODAY);
+  g.date = '2026-10-01';
+  const roster2 = f.roster.map(p => (p.id === f.coaches[0].id ? { ...p, name: 'Renamed' } : p));
+  assert.equal(Logic.nameOf(f.coaches[0].id, g, roster2, TODAY), 'Coach A');
+  g.date = '2026-10-30';
+  assert.equal(Logic.nameOf(f.coaches[0].id, g, roster2, TODAY), 'Renamed');
+});
+
+test('shortfall of 5 suggests a car or a van', () => {
+  const f = fixtures();
+  const g = newGame(f);
+  coming(g, [f.coaches[0], f.coaches[1], f.staff[0]]);
+  const v2 = Model.createVehicle('van', 'Van 2', 9);
+  v2.confirmed = true;
+  g.vehicles.push(v2);
+  const s = Logic.seatSummary(g, f.roster, TODAY);
+  assert.equal(s.seatsShort, 5);
+  assert.equal(s.suggestion, 'Add 1 car or 1 more van');
 });

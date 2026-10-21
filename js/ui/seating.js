@@ -18,17 +18,17 @@
   }
 
   function chip(id, game, extra) {
-    const name = Logic.nameOf(id, game, state.roster);
-    return '<button type="button" class="seat-chip role-' + roleOf(id) + (selected === id ? ' selected' : '') +
+    const name = Logic.nameOf(id, game, state.roster, state.today);
+    return '<button type="button" class="seat-chip role-' + esc(roleOf(id)) + (selected === id ? ' selected' : '') +
       '" data-person="' + esc(id) + '">' + esc(name) + (extra || '') + '</button>';
   }
 
   function slot(game, v, kind, personId) {
     const attrs = ' data-veh="' + esc(v.id) + '" data-kind="' + kind + '"';
     if (personId) {
-      return '<button type="button" class="seat-slot filled role-' + roleOf(personId) + (selected === personId ? ' selected' : '') +
+      return '<button type="button" class="seat-slot filled role-' + esc(roleOf(personId)) + (selected === personId ? ' selected' : '') +
         '"' + attrs + ' data-person="' + esc(personId) + '"><span class="slot-label">' + (kind === 'driver' ? 'Driver' : 'Seat') +
-        '</span><span class="slot-name">' + esc(Logic.nameOf(personId, game, state.roster)) + '</span></button>';
+        '</span><span class="slot-name">' + esc(Logic.nameOf(personId, game, state.roster, state.today)) + '</span></button>';
     }
     return '<button type="button" class="seat-slot empty"' + attrs + '><span class="slot-label">' +
       (kind === 'driver' ? 'Driver' : 'Seat') + '</span><span class="slot-name">Empty</span></button>';
@@ -41,7 +41,7 @@
     const meet = (v.meetingPoint || v.meetingTime)
       ? '<div class="veh-meet">Meets: ' + esc([v.meetingPoint, v.meetingTime].filter(Boolean).join(' at ')) + '</div>' : '';
     return '<section class="seat-card" data-id="' + esc(v.id) + '"><header class="seat-card-head">' +
-      '<div class="seat-card-title"><strong>' + esc(v.name) + ' &middot; ' + used + '/' + v.seats + '</strong>' +
+      '<div class="seat-card-title"><strong>' + esc(v.name) + ' &middot; ' + used + '/' + esc(v.seats) + '</strong>' +
       (v.confirmed ? '' : '<span class="tag tag-tbc">to be confirmed</span>') +
       (v.driverId ? '' : '<span class="tag tag-warn">No driver</span>') + '</div>' +
       '<button type="button" class="icon-btn" data-more aria-label="Meeting point for ' + esc(v.name) + '">&hellip;</button></header>' +
@@ -53,7 +53,7 @@
     if (selected && !seated.has(selected) && !Logic.unseated(game, state.roster, state.today).includes(selected)) selected = null;
     const un = Logic.unseated(game, state.roster, state.today);
     const hint = selected
-      ? 'Placing <strong>' + esc(Logic.nameOf(selected, game, state.roster)) + '</strong> &middot; tap a seat <button type="button" class="link-btn" id="s-cancel">Cancel</button>'
+      ? 'Placing <strong>' + esc(Logic.nameOf(selected, game, state.roster, state.today)) + '</strong> &middot; tap a seat <button type="button" class="link-btn" id="s-cancel">Cancel</button>'
       : (un.length ? 'Tap a person, then a seat' : 'Everyone is seated');
     c.innerHTML =
       '<div class="unseated-strip"><div class="strip-head"><span>Unseated (' + un.length + ')</span><span class="strip-hint">' + hint + '</span></div>' +
@@ -90,7 +90,7 @@
   }
 
   function personSheet(game, id, redo, c) {
-    const sheet = UI.openSheet('<h3>' + esc(Logic.nameOf(id, game, state.roster)) + '</h3>' +
+    const sheet = UI.openSheet('<h3>' + esc(Logic.nameOf(id, game, state.roster, state.today)) + '</h3>' +
       '<div class="sheet-list"><button class="btn btn-ghost" id="p-move">Move</button>' +
       '<button class="btn btn-ghost" id="p-unseat">Unseat</button>' +
       '<button class="btn btn-ghost" id="p-close">Close</button></div>');

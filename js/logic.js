@@ -45,6 +45,14 @@ const Logic = (function () {
     });
     game.tasks = (game.tasks || []).filter(t => !t.personId || keep(t.personId));
 
+    // Anyone no longer travelling (attendance change, taken off the trip) or no longer allowed to drive loses their seat.
+    const live = new Set(liveTravellers(game, roster));
+    const roleOf = new Map(roster.map(p => [p.id, p.role]));
+    game.vehicles.forEach(v => {
+      if (v.driverId && (!live.has(v.driverId) || roleOf.get(v.driverId) === 'player')) v.driverId = null;
+      v.passengerIds = v.passengerIds.filter(id => live.has(id));
+    });
+
     const ids = new Set(liveTravellers(game, roster));
     game.playersOut.forEach(id => ids.add(id));
     Object.keys(game.attendance).forEach(id => ids.add(id));
@@ -60,10 +68,11 @@ const Logic = (function () {
     return game;
   }
 
-  function nameOf(id, game, roster) {
+  function nameOf(id, game, roster, today) {
+    const n = game.snapshot && game.snapshot.names && game.snapshot.names[id];
+    if (n && isPast(game, today)) return n;
     const p = roster.find(x => x.id === id);
     if (p) return p.name;
-    const n = game.snapshot && game.snapshot.names && game.snapshot.names[id];
     return n || '(removed)';
   }
 
@@ -77,7 +86,7 @@ const Logic = (function () {
     const driversShort = Math.max(0, vehicles.length - drivers);
     const parts = [];
     if (seatsShort > 0) {
-      parts.push(seatsShort <= 4 ? 'Add 1 car or 1 more van' : `Add ${Math.ceil(seatsShort / 9)} more van(s)`);
+      parts.push(seatsShort <= 5 ? 'Add 1 car or 1 more van' : `Add ${Math.ceil(seatsShort / 9)} more van(s)`);
     }
     if (driversShort > 0) parts.push(`need ${driversShort} more driver(s)`);
     return {
