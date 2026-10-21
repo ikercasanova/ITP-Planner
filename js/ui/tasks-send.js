@@ -12,7 +12,7 @@
   }
 
   function taskRow(task, game) {
-    const flagged = task.personId && game.attendance[task.personId] === 'not';
+    const flagged = Logic.flaggedTasks(game).includes(task);
     return '<div class="task-row' + (flagged ? ' flagged' : '') + '" data-id="' + esc(task.id) + '">' +
       '<div class="task-main"><button type="button" class="task-text" data-edit>' + esc(task.text || '(empty)') + '</button>' +
       (flagged ? '<div class="task-flag"><span class="tag tag-amber">Not coming</span>' +
@@ -57,11 +57,12 @@
       });
       // Tasks held by people outside every group (e.g. removed from the roster) stay reachable.
       const shown = new Set(gs.flatMap(g => g.members.map(p => p.id)));
-      const lost = game.tasks.filter(t => t.personId && !shown.has(t.personId));
+      const deptIds = new Set(state.settings.departments.map(d => d.id));
+      const lost = game.tasks.filter(t => t.personId ? !shown.has(t.personId) : !deptIds.has(t.departmentId));
       if (lost.length) {
         html += '<section class="task-group"><h3 class="task-group-title">Other</h3>' +
-          lost.map(t => '<div class="task-person"><span class="task-person-name">' +
-            esc(Logic.nameOf(t.personId, game, state.roster)) + '</span></div>' + taskRow(t, game)).join('') + '</section>';
+          lost.map(t => (t.personId ? '<div class="task-person"><span class="task-person-name">' +
+            esc(Logic.nameOf(t.personId, game, state.roster)) + '</span></div>' : '') + taskRow(t, game)).join('') + '</section>';
       }
     }
     c.innerHTML = html;
