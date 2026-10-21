@@ -1,6 +1,6 @@
 :root {
   --red: #E3000F; --dark: #111; --bg: #f4f4f6; --card: #fff; --line: #e4e4e8;
-  --muted: #6b6b76; --radius: 14px; --nav-h: 60px;
+  --muted: #6b6b76; --radius: 14px; --nav-h: 60px; --header-h: 78px;
 }
 * { box-sizing: border-box; }
 html { -webkit-text-size-adjust: 100%; }
@@ -144,7 +144,7 @@ a { color: inherit; text-decoration: none; }
 .role-player { --role: #1f5fbf; }
 .role-coach { --role: #0b7a5c; }
 .role-staff { --role: #7a3fb0; }
-.unseated-strip { position: sticky; top: 77px; z-index: 10; background: var(--bg); margin: -4px -16px 12px; padding: 8px 16px 10px; border-bottom: 1px solid var(--line); }
+.unseated-strip { position: sticky; top: var(--header-h); z-index: 10; background: var(--bg); margin: -4px -16px 12px; padding: 8px 16px 10px; border-bottom: 1px solid var(--line); }
 .strip-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; font-size: 13px; font-weight: 700; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); margin-bottom: 8px; }
 .strip-hint { text-transform: none; letter-spacing: 0; font-weight: 500; text-align: right; }
 .link-btn { min-height: 44px; padding: 0 8px; border: 0; background: none; color: var(--red); font: 700 14px 'Barlow', sans-serif; cursor: pointer; }
@@ -163,4 +163,3 @@ a { color: inherit; text-decoration: none; }
 .seat-slot .slot-name { font-size: 15px; font-weight: 600; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .seat-slot.filled { border: 2px solid var(--role); background: var(--role); color: #fff; }
 .sheet-list { display: flex; flex-direction: column; gap: 10px; }
-.small { font-size: 13px; }
