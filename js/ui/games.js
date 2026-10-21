@@ -90,11 +90,6 @@
       '<p>Step: <strong>' + esc(stepLabel(step || game.step)) + '</strong></p></div>';
   }
 
-  const soon = title => v => {
-    v.innerHTML = '<div class="view-head"><h2>' + title + '</h2></div><div class="empty"><p class="muted">Coming soon</p></div>';
-  };
   UI.route('games', renderGames);
   UI.route('game', renderGame);
-  UI.route('roster', soon('Roster'));
-  UI.route('settings', soon('Settings'));
 })();
