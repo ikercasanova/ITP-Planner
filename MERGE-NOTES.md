@@ -1,5 +1,11 @@
 # Merge notes for Max
 
+
+## Run and test
+
+- Serve locally: `npx serve .` (then open the printed URL), or just open `index.html` directly (file:// works).
+- Unit tests (Node, no dependencies): `node --test tests/*.test.js`
+
 Game Day Planner is vanilla JS with no build step. All persistence goes through one file, `js/store.js`.
 **Replace `js/store.js` with your database calls; nothing else touches storage.** Keep the function names and return shapes below and the rest of the app works unchanged.
 
