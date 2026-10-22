@@ -177,6 +177,16 @@ const Logic = (function () {
     return withTask(task, settings, roster, list => list.filter(t => t !== task.text));
   }
 
+  function findPlace(settings, url) {
+    const u = String(url || '').trim();
+    if (!u) return null;
+    return (settings.places || []).find(p => p.url.trim() === u) || null;
+  }
+
+  function homePlace(settings) {
+    return (settings.places || []).find(p => p.id === settings.homePlaceId) || null;
+  }
+
   function peopleFromLegacy(plans, roster) {
     const seen = new Set(roster.map(p => p.name.trim().toLowerCase()));
     const out = [];
@@ -194,7 +204,8 @@ const Logic = (function () {
 
   return {
     stepsFor, clampStep, isPast, travellers, refreshSnapshot, nameOf, seatSummary, unseated,
-    seat, unseat, setSeats, removeVehicle, flaggedTasks, saveTaskAsDefault, removeTaskDefault, peopleFromLegacy
+    seat, unseat, setSeats, removeVehicle, flaggedTasks, saveTaskAsDefault, removeTaskDefault, peopleFromLegacy,
+    findPlace, homePlace
   };
 })();
 

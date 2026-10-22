@@ -20,7 +20,8 @@ const Share = (function () {
     lines.push(`⚽ *ITP Game Day — ${game.date}* (${game.venue === 'away' ? 'Away' : 'Home'})`);
     if (game.opponent) lines.push(`🆚 vs. ${game.opponent}`);
     if (game.kickoff) lines.push(`⏰ Kick-off: ${game.kickoff}`);
-    if (game.locationUrl) lines.push(`📍 ${game.locationUrl}`);
+    if (game.locationUrl && game.locationName) lines.push(`📍 ${game.locationName}`, `   ${game.locationUrl}`);
+    else if (game.locationUrl) lines.push(`📍 ${game.locationUrl}`);
     const meet = timeAt(game.meetingTime, game.meetingPoint);
     if (meet) lines.push(`📍 Meeting: ${meet}`);
     lines.push('');

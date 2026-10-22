@@ -1,4 +1,4 @@
-// Settings: contacts, step contacts, how-to text, departments, standing vehicles, backup/restore.
+// Settings: contacts, places, step contacts, how-to text, departments, standing vehicles, backup/restore.
 (function () {
   const { $, esc, state } = UI;
   const STEPS = ['details', 'keys', 'vans', 'attendance', 'seating', 'tasks', 'send'];
@@ -39,10 +39,20 @@
     s.contacts = s.contacts || [];
     s.stepContacts = s.stepContacts || { keys: [], vans: [] };
     s.standingVehicles = s.standingVehicles || [];
+    s.places = s.places || [];
     let h = '<div class="view-head"><h2>Settings</h2></div>';
 
     h += '<h3 class="section-label">Contacts</h3><div id="s-contacts">' + s.contacts.map(contactCard).join('') + '</div>' +
       '<button type="button" class="btn btn-ghost btn-block" id="s-add-contact">Add contact</button>';
+
+    h += '<h3 class="section-label">Places</h3><p class="muted small">Saved Google Maps links. The home field is filled in for every new home game.</p><div id="s-places">' +
+      s.places.map(p =>
+        '<div class="set-card" data-id="' + esc(p.id) + '">' +
+        '<label class="field"><span>Name</span><input type="text" data-pname value="' + esc(p.name) + '" placeholder="e.g. Efferen – Main pitch" autocomplete="off"></label>' +
+        '<label class="field"><span>Google Maps link</span><input type="url" data-purl value="' + esc(p.url) + '" autocomplete="off"></label>' +
+        '<label class="check-row inline"><input type="radio" name="s-home" data-phome' + (s.homePlaceId === p.id ? ' checked' : '') + '><span>Home field</span></label>' +
+        '<button type="button" class="btn btn-ghost" data-rm-place>Remove place</button></div>').join('') + '</div>' +
+      '<button type="button" class="btn btn-ghost btn-block" id="s-add-place">Add place</button>';
 
     h += '<h3 class="section-label">Step contacts</h3><p class="muted small">Contacts shown with Call / WhatsApp buttons on each step. Tap to switch on or off.</p>';
     ['keys', 'vans'].forEach(step => {
@@ -104,6 +114,22 @@
     });
     $('#s-add-contact', view).onclick = () => {
       s.contacts.push({ id: Model.uid(), name: '', role: '', phone: '', email: '' });
+      save(); again();
+    };
+
+    view.querySelectorAll('#s-places .set-card').forEach(card => {
+      const p = s.places.find(x => x.id === card.dataset.id);
+      $('[data-pname]', card).oninput = e => { p.name = e.target.value; save(); };
+      $('[data-purl]', card).oninput = e => { p.url = e.target.value.trim(); save(); };
+      $('[data-phome]', card).onchange = () => { s.homePlaceId = p.id; save(); };
+      $('[data-rm-place]', card).onclick = () => {
+        s.places = s.places.filter(x => x.id !== p.id);
+        if (s.homePlaceId === p.id) s.homePlaceId = null;
+        save(); again();
+      };
+    });
+    $('#s-add-place', view).onclick = () => {
+      s.places.push(Model.createPlace('', ''));
       save(); again();
     };
 

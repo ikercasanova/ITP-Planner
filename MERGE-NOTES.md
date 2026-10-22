@@ -36,10 +36,11 @@ Settings { departments: [{ id, name, defaultTasks: string[] }],
            contacts:    [{ id, name, role, phone, email }],
            stepContacts: { keys: [contactId], vans: [contactId, ...] },
            howTo: { details, keys, vans, attendance, seating, tasks, send },
-           standingVehicles: [{ id, name, type: 'van'|'car'|'custom', seats }] }
+           standingVehicles: [{ id, name, type: 'van'|'car'|'custom', seats }],
+           places: [{ id, name, url }], homePlaceId: string|null, legacyImported }
 Vehicle  { id, name, type, seats, confirmed, driverId, passengerIds: string[], meetingPoint, meetingTime }
 Task     { id, text, departmentId: string|null, personId: string|null, done }
-Game     { id, date: 'YYYY-MM-DD', opponent, venue: 'home'|'away', kickoff, locationUrl,
+Game     { id, date: 'YYYY-MM-DD', opponent, venue: 'home'|'away', kickoff, locationUrl, locationName,
            meetingPoint, meetingTime, step, checks: { keys }, attendance: { [personId]: 'coming'|'not'|'own' },
            playersOut: string[], vehicles: Vehicle[], tasksOn, tasks: Task[],
            snapshot: { names: { [id]: name }, travellerIds: string[] }, createdAt, updatedAt }

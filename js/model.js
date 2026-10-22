@@ -22,7 +22,9 @@ const Model = (function () {
       contacts: [beddy, jorge],
       stepContacts: { keys: [beddy.id], vans: [jorge.id, beddy.id] },
       howTo: { ...HOW_TO },
-      standingVehicles: [{ id: uid(), name: 'ITP Bus', type: 'van', seats: 9 }]
+      standingVehicles: [{ id: uid(), name: 'ITP Bus', type: 'van', seats: 9 }],
+      places: [],
+      homePlaceId: null
     };
   }
 
@@ -54,7 +56,13 @@ const Model = (function () {
     };
   }
 
+  function createPlace(name, url) {
+    return { id: uid(), name, url };
+  }
+
   function createGame(info, settings, roster) {
+    const venue = info.venue || 'home';
+    const home = venue === 'home' && (settings.places || []).find(p => p.id === settings.homePlaceId);
     const tasks = [];
     (settings.departments || []).forEach(d => {
       (d.defaultTasks || []).forEach(text =>
@@ -73,8 +81,10 @@ const Model = (function () {
       id: uid(),
       date: info.date || '',
       opponent: info.opponent || '',
-      venue: info.venue || 'home',
-      kickoff: '', locationUrl: '', meetingPoint: '', meetingTime: '',
+      venue,
+      kickoff: '', meetingPoint: '', meetingTime: '',
+      locationUrl: home ? home.url : '',
+      locationName: home ? home.name : '',
       step: 'details',
       checks: { keys: false },
       attendance: {},
@@ -86,7 +96,7 @@ const Model = (function () {
     };
   }
 
-  return { uid, defaultSettings, withDefaults, loadSettings, createPerson, createVehicle, createGame };
+  return { uid, defaultSettings, withDefaults, loadSettings, createPerson, createVehicle, createPlace, createGame };
 })();
 
 if (typeof module !== 'undefined') module.exports = Model;

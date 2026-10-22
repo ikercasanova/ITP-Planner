@@ -112,11 +112,18 @@ window.Wizard = (function () {
       const f = (id, lab, type, val, ph) =>
         '<label class="field"><span>' + lab + '</span><input type="' + type + '" id="' + id + '" value="' + esc(val) +
         '"' + (ph ? ' placeholder="' + esc(ph) + '"' : '') + ' autocomplete="off"></label>';
+      const places = state.settings.places || [];
+      const current = Logic.findPlace(state.settings, game.locationUrl);
       c.innerHTML =
         f('d-opp', 'Opponent', 'text', game.opponent, 'e.g. Bayer Leverkusen') +
         f('d-date', 'Date', 'date', game.date) +
         f('d-ko', 'Kick-off', 'time', game.kickoff) +
-        f('d-loc', 'Location URL', 'url', game.locationUrl, 'Google Maps link') +
+        '<div class="field"><span>Location</span>' +
+        (places.length ? '<div class="chips place-chips">' + places.map(p =>
+          '<button type="button" class="place-chip' + (current && current.id === p.id ? ' active' : '') + '" data-place="' + esc(p.id) +
+          '" aria-pressed="' + !!(current && current.id === p.id) + '">' + esc(p.name || 'Unnamed place') + '</button>').join('') + '</div>' : '') +
+        '<input type="url" id="d-loc" value="' + esc(game.locationUrl) + '" placeholder="Paste a Google Maps link" autocomplete="off" aria-label="Google Maps link">' +
+        '<button type="button" class="btn btn-ghost" id="d-save-place"' + (game.locationUrl && !current ? '' : ' hidden') + '>Save this place</button></div>' +
         f('d-mp', 'Meeting point', 'text', game.meetingPoint, 'e.g. Efferen car park') +
         f('d-mt', 'Meeting time', 'time', game.meetingTime) +
         '<div class="field"><span>Venue</span><div class="seg" id="d-venue">' +
@@ -126,10 +133,55 @@ window.Wizard = (function () {
         $('#' + id, c).oninput = e => { game[key] = e.target.value; persist(game); };
       };
       bind('d-opp', 'opponent'); bind('d-date', 'date'); bind('d-ko', 'kickoff');
-      bind('d-loc', 'locationUrl'); bind('d-mp', 'meetingPoint'); bind('d-mt', 'meetingTime');
+      bind('d-mp', 'meetingPoint'); bind('d-mt', 'meetingTime');
+      const setPlace = p => {
+        game.locationUrl = p ? p.url : game.locationUrl;
+        game.locationName = p ? p.name : '';
+      };
+      $('#d-loc', c).oninput = e => {
+        game.locationUrl = e.target.value.trim();
+        const p = Logic.findPlace(state.settings, game.locationUrl);
+        game.locationName = p ? p.name : '';
+        persist(game);
+        $('#d-save-place', c).hidden = !game.locationUrl || !!p;
+        c.querySelectorAll('[data-place]').forEach(b => {
+          const on = !!p && b.dataset.place === p.id;
+          b.classList.toggle('active', on);
+          b.setAttribute('aria-pressed', on);
+        });
+      };
+      c.querySelectorAll('[data-place]').forEach(b => b.onclick = () => {
+        setPlace(places.find(p => p.id === b.dataset.place));
+        persist(game);
+        rerender(game);
+      });
+      $('#d-save-place', c).onclick = () => {
+        const sheet = UI.openSheet(
+          '<h3>Save this place</h3>' +
+          '<label class="field"><span>Name</span><input type="text" id="p-name" placeholder="e.g. Efferen – Main pitch" autocomplete="off"></label>' +
+          '<label class="check-row inline"><input type="checkbox" id="p-home"><span>This is our home field</span></label>' +
+          '<div class="sheet-actions"><button class="btn btn-ghost" id="p-cancel">Cancel</button>' +
+          '<button class="btn btn-primary" id="p-save">Save</button></div>');
+        $('#p-name', sheet).focus();
+        $('#p-cancel', sheet).onclick = UI.closeSheet;
+        $('#p-save', sheet).onclick = () => {
+          const name = $('#p-name', sheet).value.trim();
+          if (!name) { $('#p-name', sheet).focus(); return; }
+          const place = Model.createPlace(name, game.locationUrl);
+          state.settings.places = [...places, place];
+          if ($('#p-home', sheet).checked) state.settings.homePlaceId = place.id;
+          UI.saveSettings();
+          setPlace(place);
+          persist(game);
+          UI.closeSheet();
+          UI.toast('Place saved');
+          rerender(game);
+        };
+      };
       c.querySelectorAll('#d-venue button').forEach(b => b.onclick = () => {
         if (game.venue === b.dataset.v) return;
         game.venue = b.dataset.v;
+        if (game.venue === 'home' && !game.locationUrl) setPlace(Logic.homePlace(state.settings));
         game.step = 'details';
         game.step = Logic.clampStep(game);
         persist(game);
